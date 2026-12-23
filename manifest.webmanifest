@@ -1,0 +1,32 @@
+{
+  "name": "搵食口袋｜香港私藏美食地圖",
+  "short_name": "搵食口袋",
+  "description": "按香港地區分類嘅私藏搵食清單，支援狀態篩選、Google Maps 導航與今日食咩好隨機抽籤。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF7F2",
+  "theme_color": "#D94E28",
+  "lang": "zh-HK",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

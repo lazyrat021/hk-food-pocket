@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <rect width="512" height="512" rx="116" fill="#D94E28" />
+  <rect x="24" y="24" width="464" height="464" rx="96" stroke="#F47C57" stroke-opacity="0.35" stroke-width="8" />
+  <!-- 筷子 -->
+  <path d="M294 128L374 226" stroke="#FFE0C2" stroke-width="26" stroke-linecap="round" />
+  <path d="M242 144L310 226" stroke="#FFD0A6" stroke-width="24" stroke-linecap="round" />
+  <!-- 蒸氣/香氣點綴 -->
+  <circle cx="186" cy="176" r="18" fill="#FFE0C2" />
+  <circle cx="148" cy="212" r="11" fill="#FFE0C2" fill-opacity="0.75" />
+  <!-- 碗身 -->
+  <path d="M120 250H392C392 328 331 384 256 384C181 384 120 328 120 250Z" fill="#FFF8F2" />
+  <!-- 碗底 -->
+  <path d="M188 402H324" stroke="#FFF8F2" stroke-width="26" stroke-linecap="round" />
+  <!-- 碗上紅色裝飾紋 -->
+  <path d="M168 292C196 312 316 312 344 292" stroke="#D94E28" stroke-width="14" stroke-linecap="round" stroke-opacity="0.25" />
+</svg>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>搵食口袋｜香港私藏美食地圖</title>
+  <meta name="description" content="按香港各區整理的私藏搵食清單，支援狀態篩選、一鍵 Google Maps 導航及今日食咩好隨機抽籤。" />
+  <meta name="theme-color" content="#D94E28" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="搵食口袋" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部導覽列 -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" id="brandHomeBtn" role="button" tabindex="0" aria-label="返回全部地區">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+              <rect width="36" height="36" rx="11" fill="#D94E28" />
+              <path d="M9.5 17.5h17c0 5-3.8 8.5-8.5 8.5s-8.5-3.5-8.5-8.5Z" fill="#FFF8F2" />
+              <path d="M13 27.5h10" stroke="#FFF8F2" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M21 9.5l5.5 6.5M17.5 10.5l4.2 5.5" stroke="#FFD6B0" stroke-width="2" stroke-linecap="round" />
+              <circle cx="13.5" cy="13" r="1.5" fill="#FFD6B0" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>搵食口袋</h1>
+            <p class="brand-subtitle" id="headerStats">載入中...</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn-dice" id="openPickerBtn" title="隨機揀一間餐廳">
+            <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="4" />
+              <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none" />
+              <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none" />
+              <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+              <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none" />
+              <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none" />
+            </svg>
+            <span id="openPickerLabel">今日食咩好</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- 示範資料提示橫幅（有真實資料後會自動隱藏） -->
+      <div class="demo-banner" id="demoBanner" hidden>
+        <div class="demo-banner-body">
+          <span class="demo-badge">示範清單</span>
+          <p>而家顯示緊示範餐廳俾你試玩。喺網上見到正嘢食，直接 Dump 連結、文字或截圖俾 AI，就會幫你更新上嚟！</p>
+        </div>
+        <button type="button" class="demo-close" id="dismissDemoBanner" aria-label="關閉提示">✕</button>
+      </div>
+
+      <!-- 搜尋欄 -->
+      <section class="search-section" aria-label="搜尋餐廳">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="搜尋地區、店名、菜式或必食菜（例：銅鑼灣、沾麵、開心果）"
+            autocomplete="off"
+          />
+          <button type="button" class="search-clear" id="clearSearchBtn" hidden aria-label="清除搜尋">✕</button>
+        </div>
+      </section>
+
+      <!-- 地區瀏覽器：大區分頁 + 分區格仔 -->
+      <section class="district-section" aria-label="按香港地區瀏覽">
+        <div class="section-header">
+          <h2 class="section-title">
+            <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 21s-6.5-5.8-6.5-11.2a6.5 6.5 0 1 1 13 0C18.5 15.2 12 21 12 21Z" />
+              <circle cx="12" cy="9.8" r="2.2" />
+            </svg>
+            <span>按地區搵食</span>
+          </h2>
+          <button type="button" class="text-toggle-btn" id="toggleAllDistrictsBtn">顯示全部香港分區</button>
+        </div>
+
+        <!-- 港島 / 九龍 / 新界 / 離島 分頁 -->
+        <div class="region-tabs" id="regionTabs" role="tablist" aria-label="香港大區"></div>
+
+        <!-- 地區快捷格仔（例如 銅鑼灣、尖沙咀、旺角...） -->
+        <div class="district-grid" id="districtGrid"></div>
+      </section>
+
+      <!-- 選中單一地區時的專屬焦點 Banner -->
+      <section class="district-spotlight" id="districtSpotlight" hidden>
+        <div class="spotlight-left">
+          <div class="spotlight-kicker" id="spotlightRegion">香港島</div>
+          <h2 class="spotlight-title">
+            <span id="spotlightDistrictName">銅鑼灣</span>
+            <span class="spotlight-en" id="spotlightDistrictEn">Causeway Bay</span>
+          </h2>
+          <p class="spotlight-meta" id="spotlightMeta">共 3 間私藏餐廳</p>
+        </div>
+        <div class="spotlight-actions">
+          <button type="button" class="btn-spotlight-pick" id="spotlightPickBtn">
+            🎲 呢區幫我揀！
+          </button>
+          <button type="button" class="btn-spotlight-back" id="clearDistrictBtn">
+            全部地區
+          </button>
+        </div>
+      </section>
+
+      <!-- 狀態 / 菜式 / 價位 篩選列 -->
+      <section class="filters-section" aria-label="篩選條件">
+        <div class="filter-row-top">
+          <!-- 狀態分段切換 -->
+          <div class="status-segmented" id="statusFilter" role="group" aria-label="餐廳狀態篩選">
+            <button type="button" class="seg-btn active" data-status="all">全部 <span class="seg-count" id="countAll">0</span></button>
+            <button type="button" class="seg-btn" data-status="want">✨ 想去 <span class="seg-count" id="countWant">0</span></button>
+            <button type="button" class="seg-btn" data-status="visited">✅ 已試 <span class="seg-count" id="countVisited">0</span></button>
+          </div>
+
+          <!-- 價位 & 排序 -->
+          <div class="filter-selects">
+            <select id="priceFilter" class="pill-select" aria-label="價位篩選">
+              <option value="all">全部價位</option>
+              <option value="$">$ ($100以下)</option>
+              <option value="$$">$$ ($100–250)</option>
+              <option value="$$$">$$$ ($250–500)</option>
+              <option value="$$$$">$$$$ ($500以上)</option>
+            </select>
+
+            <select id="sortFilter" class="pill-select" aria-label="排序方式">
+              <option value="newest">最新加入</option>
+              <option value="wantFirst">想去優先</option>
+              <option value="priceAsc">價位由低至高</option>
+              <option value="ratingDesc">評分最高</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 菜式橫向捲動標籤 -->
+        <div class="cuisine-strip" id="cuisineStrip" aria-label="菜式分類"></div>
+
+        <!-- 篩選結果統計與重設 -->
+        <div class="results-bar">
+          <p class="results-summary" id="resultsSummary">顯示 0 間餐廳</p>
+          <button type="button" class="reset-filters-btn" id="resetFiltersBtn" hidden>重設所有篩選</button>
+        </div>
+      </section>
+
+      <!-- 餐廳卡片列表 -->
+      <section class="restaurant-list" id="restaurantList" aria-label="餐廳列表"></section>
+
+      <!-- 空狀態 -->
+      <section class="empty-state" id="emptyState" hidden>
+        <div class="empty-emoji" aria-hidden="true">🍜</div>
+        <h3 id="emptyTitle">呢個條件暫時未有私藏餐廳</h3>
+        <p id="emptyDesc">可以試下轉其他地區或篩選條件，或者喺網上見到正嘢食就 Dump 俾 AI 幫你加落去！</p>
+        <button type="button" class="btn-primary-soft" id="emptyResetBtn">睇番全部私藏</button>
+      </section>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <p class="footer-meta">
+          最後更新：<span id="lastUpdatedText">-</span> · 本地標記會自動儲存於此裝置
+        </p>
+        <div class="footer-links">
+          <button type="button" class="footer-link-btn" id="copyStatusBtn" title="複製你喺手機標記過嘅已試/評分記錄，貼俾 AI 同步">
+            同步已試記錄給 AI
+          </button>
+          <button type="button" class="footer-link-btn" id="installHelpBtn">
+            加到手機主畫面
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 「今日食咩好？」隨機抽籤 Modal -->
+  <div class="modal-backdrop" id="pickerModal" hidden aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="pickerModalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker" id="pickerScopeKicker">隨機搵食抽籤</span>
+          <h2 id="pickerModalTitle">今日食咩好？</h2>
+        </div>
+        <button type="button" class="modal-close" id="closePickerBtn" aria-label="關閉抽籤視窗">✕</button>
+      </div>
+
+      <div class="picker-controls">
+        <label class="toggle-check">
+          <input type="checkbox" id="pickerWantOnly" checked />
+          <span>優先抽「想去」未試過嘅餐廳</span>
+        </label>
+        <span class="picker-pool-count" id="pickerPoolCount">候選 0 間</span>
+      </div>
+
+      <div class="picker-stage" id="pickerStage">
+        <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+        <!-- 抽籤前 / 轉動中 -->
+        <div class="picker-slot" id="pickerSlot">
+          <div class="slot-district" id="slotDistrict">準備好未？</div>
+          <div class="slot-name" id="slotName">撳下面掣幫你揀！</div>
+          <div class="slot-hint" id="slotHint">系統會喺目前篩選範圍入面隨機抽一間</div>
+        </div>
+
+        <!-- 抽中結果卡片 -->
+        <div class="picker-winner" id="pickerWinner" hidden>
+          <div class="winner-badge">🎉 今日就決定食呢間！</div>
+          <div class="winner-tags" id="winnerTags"></div>
+          <h3 class="winner-name" id="winnerName"></h3>
+          <p class="winner-subtitle" id="winnerSubtitle"></p>
+          <div class="winner-must-try" id="winnerMustTry"></div>
+          <p class="winner-notes" id="winnerNotes"></p>
+          <p class="winner-location" id="winnerLocation"></p>
+        </div>
+      </div>
+
+      <div class="picker-actions" id="pickerActions">
+        <button type="button" class="btn-spin-primary" id="spinBtn">
+          🎲 開始抽籤！
+        </button>
+        <div class="winner-cta-row" id="winnerCtaRow" hidden>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-maps-solid" id="winnerMapsLink">
+            📍 開 Google Maps 導航
+          </a>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-source-outline" id="winnerSourceLink" hidden>
+            🔗 睇原帖
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 「加到手機主畫面」教學 Modal -->
+  <div class="modal-backdrop" id="installModal" hidden aria-hidden="true">
+    <div class="modal-sheet modal-sheet-sm" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">PWA 安裝指南</span>
+          <h2 id="installModalTitle">加到手機主畫面當 App 用</h2>
+        </div>
+        <button type="button" class="modal-close" id="closeInstallBtn" aria-label="關閉指南">✕</button>
+      </div>
+      <div class="install-steps">
+        <div class="install-step">
+          <span class="step-badge">iPhone (Safari)</span>
+          <p>用 Safari 打開本網站 → 撳底部中央 <strong>分享鍵</strong>（向上箭咀）→ 揀 <strong>「加入主畫面」</strong> → 撳右上角「新增」。</p>
+        </div>
+        <div class="install-step">
+          <span class="step-badge">Android (Chrome)</span>
+          <p>用 Chrome 打開本網站 → 撳右上角 <strong>三個點選單</strong> → 揀 <strong>「安裝應用程式」</strong> 或「加到主畫面」。</p>
+        </div>
+        <p class="install-note">💡 支援離線緩存：就算搭地鐵收唔到訊號，都可以照開出嚟睇你嘅私藏清單！</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- 資料檔與主程式（零建置架構，支援直接開啟與 PWA 部署） -->
+  <script src="./data/districts.js"></script>
+  <script src="./data/restaurants.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
